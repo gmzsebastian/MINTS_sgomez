@@ -1,0 +1,5 @@
+# Basics OS X
+.DS_Store
+build/
+dist/
+tom-env
