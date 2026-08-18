@@ -1,0 +1,46 @@
+{% load django_bootstrap5 tom_common_extras %}
+{% comment %}
+MINTS navbar. Based on tom_common/navbar_content.html, with an "Add Object"
+quick-add link inserted after Targets.
+{% endcomment %}
+
+<li class="nav-item {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+    <a class="nav-link" href="/">Home <span class="sr-only">(current)</span></a>
+</li>
+<li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle {% if request.resolver_match.namespace == 'targets' %}active{% endif %}" data-bs-toggle="dropdown">Targets</a>
+    <ul class="dropdown-menu">
+        <li><a class="dropdown-item" href="{% url 'targets:list' %}">Targets</a></li>
+        <li><a class="dropdown-item" href="{% url 'targets:targetgrouping' %}">Target Grouping</a></li>
+        <li><a class="dropdown-item" href="{% url 'targets:target-selection' %}">Target Selection</a></li>
+    </ul>
+</li>
+<li class="nav-item {% if request.resolver_match.namespace == 'custom_code' %}active{% endif %}">
+    <a class="nav-link" href="{% url 'custom_code:quick-add-target' %}">
+        <strong>+ Add Object</strong>
+    </a>
+</li>
+<li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Observations</a>
+    <ul class="dropdown-menu">
+        <li {% if request.resolver_match.namespace == 'observations' %}active{% endif %}">
+            <a class="dropdown-item" href="{% url 'tom_observations:list' %}" >Observations</a>
+        </li>
+        <li {% if request.resolver_match.namespace == 'observations' %}active{% endif %}">
+            <a class="dropdown-item" href="{% url 'tom_observations:group-list' %}" >Observation Groups</a>
+        </li>
+        <li {% if request.resolver_match.namespace == 'observations' %}active{% endif %}">
+            <a class="dropdown-item" href="{% url 'tom_observations:template-list' %}" >Observation Templates</a>
+        </li>
+        <li {% if request.resolver_match.namespace == 'observations' %}active{% endif %}">
+            <a class="dropdown-item" href="{% url 'tom_observations:facility-status' %}" >Facility Status</a>
+        </li>
+    </ul>
+</li>
+<li class="nav-item {% if request.resolver_match.namespace == 'dataproducts' %}active{% endif %}">
+    <a class="nav-link" href="{% url 'tom_dataproducts:list' %}">Data</a>
+</li>
+{% navbar_app_addons %}
+<li class="nav-item {% if 'user' in request.resolver_match.url_name %}active{% endif %}">
+    <a class="nav-link" href="{% url 'user-list' %}">Users</a>
+</li>

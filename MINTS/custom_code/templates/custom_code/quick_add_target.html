@@ -1,0 +1,18 @@
+{% extends 'tom_common/base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Add Object{% endblock %}
+{% block content %}
+<div class="mints-quick-add-form">
+  <h3 class="mints-target-title">Add a transient</h3>
+  <p class="text-muted">
+    Enter a TNS name (e.g. <code>2024abc</code> or <code>AT2024abc</code>) or a ZTF name
+    (e.g. <code>ZTF24aaaaaaa</code>). MINTS will look up coordinates, discovery info, and
+    known aliases automatically via TNS and ALeRCE.
+  </p>
+  {% crispy form %}
+  <p class="text-muted small mt-3">
+    Prefer to enter details manually instead?
+    <a href="{% url 'tom_targets:create' %}">Create a target from scratch</a>.
+  </p>
+</div>
+{% endblock %}

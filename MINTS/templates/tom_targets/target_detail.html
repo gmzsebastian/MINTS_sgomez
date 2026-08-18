@@ -1,0 +1,242 @@
+{% extends 'tom_common/base.html' %}
+{% load comments django_bootstrap5 tom_common_extras targets_extras observation_extras dataproduct_extras static cache %}
+{% load dataservices_extras mints_extras %}
+{% block title %}Target {{ object.name }}{% endblock %}
+{% block additional_css %}
+<link rel="stylesheet" href="{% static 'tom_targets/css/main.css' %}">
+{% endblock %}
+{% block content %}
+<script>
+  // Function to update the URL.
+  const updateUrlWithTab = (tabId) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('tab', tabId);
+    history.replaceState({}, document.title, url.toString());
+  };
+
+  document.addEventListener("DOMContentLoaded", function() {
+    // Listen for tab changes.
+    document.querySelectorAll('#tabs .nav-link').forEach(tab => {
+      tab.addEventListener('click', function() {
+        updateUrlWithTab(this.id.replace('-tab', ''));
+      });
+    });
+
+    // Initial tab selection from URL.
+    const tabQuery = new URL(window.location.href).searchParams.get('tab');
+    if (tabQuery) {
+      const activeTab = '#' + tabQuery;
+      const tabElement = document.querySelector(`a[href="${activeTab}"]`);
+      if (tabElement) {
+        tabElement.click();
+      }
+    }
+  });
+</script>
+
+<div class="row">
+  <!-- Left column: identity, cutout, quick facts, actions -->
+  <div class="col-md-4">
+    <div id="target-info">
+      {% target_names object %}
+      {% if object.featured_image %}
+      {% cache None featured_image object.id %}
+      <img src="{{ object.featured_image.get_preview }}" id="featured-image" onerror="this.style.display='none'" class="img-fluid mt-2">
+      {% endcache %}
+      {% endif %}
+
+      {% if object.future_observations %}
+      <div class="alert alert-success mt-2">
+        {{ object.future_observations|length }} upcoming observation{{ object.future_observations|pluralize }}
+      </div>
+      {% endif %}
+      {% target_unknown_statuses object %}
+
+      {% if object.type == 'SIDEREAL' %}
+      <h6 class="mints-section-heading" style="margin-top:1rem;">Field Cutout</h6>
+      {% field_cutout object %}
+      {% endif %}
+
+      {% target_buttons object %}
+
+      <h6 class="mints-section-heading">Target Info</h6>
+      {% target_data object %}
+      {% recent_photometry object limit=3 %}
+    </div>
+  </div>
+
+  <!-- Right column: overview, observability, trigger, comments, photometry, spectra, observations, data mgmt -->
+  <div class="col-md-8">
+    <ul class="nav nav-tabs" role="tablist" id="tabs">
+      <li class="nav-item">
+        <a class="nav-link active" id="overview-tab" href="#overview" role="tab" data-bs-toggle="tab">Overview</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" id="observability-tab" href="#observability" role="tab" data-bs-toggle="tab">Observability</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" id="trigger-tab" href="#trigger" role="tab" data-bs-toggle="tab">Trigger Observation</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" id="comments-tab" href="#comments" role="tab" data-bs-toggle="tab">Comments</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" id="photometry-tab" href="#photometry" role="tab" data-bs-toggle="tab">Photometry</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" id="spectroscopy-tab" href="#spectroscopy" role="tab" data-bs-toggle="tab">Spectroscopy</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" id="observations-tab" href="#observations" role="tab" data-bs-toggle="tab">Observation Log</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" id="manage-data-tab" href="#manage-data" role="tab" data-bs-toggle="tab">Manage Data</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" id="manage-groups-tab" href="#manage-groups" role="tab" data-bs-toggle="tab">Manage Groups</a>
+      </li>
+      {% include_app_tabs %}
+    </ul>
+    <div class="tab-content">
+
+      <div class="tab-pane active" id="overview">
+        <h6 class="mints-section-heading" style="margin-top:0;">Visibility</h6>
+        {% mints_visibility_plot object length_hours=24 %}
+
+        <h6 class="mints-section-heading">Comments</h6>
+        {% comments_enabled as comments_are_enabled %}
+        {% if comments_are_enabled %}
+          <div class="mints-overview-comments">
+            {% render_comment_list for object %}
+          </div>
+          {% if user.is_authenticated %}
+            {% render_comment_form for object %}
+          {% endif %}
+        {% else %}
+          <p class="text-muted">Comments are not enabled for this TOM.</p>
+        {% endif %}
+
+        <h6 class="mints-section-heading">Photometry</h6>
+        {% photometry_for_target target width=680 height=380 %}
+
+        <h6 class="mints-section-heading">Spectroscopy</h6>
+        {% spectroscopy_for_target target %}
+      </div>
+
+      <div class="tab-pane" id="observability">
+        <h4>Observability</h4>
+        {% if object.type == 'SIDEREAL' %}
+          {% mints_visibility_plot object length_hours=24 %}
+          {% moon_distance object %}
+        {% elif target.type == 'NON_SIDEREAL' %}
+          <p>Airmass plotting for non-sidereal targets is not currently supported. If you would like to add this functionality, please check out the <a href="https://github.com/TOMToolkit/tom_nonsidereal_airmass" target="_blank">non-sidereal airmass plugin.</a></p>
+        {% endif %}
+        {% if object.type == 'SIDEREAL' %}
+        <hr/>
+        <details>
+          <summary class="text-muted small">Interactive finder chart (Aladin)</summary>
+          <div class="mt-2">
+            {% aladin_finderchart object %}
+          </div>
+        </details>
+        {% endif %}
+      </div>
+
+      <div class="tab-pane" id="trigger">
+        <h4>Trigger Observation</h4>
+        {# Lazy-loaded via HTMX once this tab is actually shown, rather than rendered
+           synchronously as part of the full page load. Building this panel calls the
+           LCO API for instruments/proposals, which can be slow -- doing that inline
+           was making the whole page feel like it hadn't loaded properly. #}
+        <div id="trigger-panel-container"
+             hx-get="{% url 'custom_code:trigger-panel' pk=object.id %}"
+             hx-trigger="shown.bs.tab from:#trigger-tab"
+             hx-swap="innerHTML"
+             hx-indicator="#trigger-panel-loading">
+          <div id="trigger-panel-loading" class="text-muted small">
+            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+            Loading trigger forms&hellip;
+          </div>
+        </div>
+        <hr/>
+        <details class="mt-2">
+          <summary class="text-muted small">Advanced / other facilities</summary>
+          <div class="mt-2">
+            {% observing_buttons object %}
+            {% observationtemplate_run object %}
+          </div>
+        </details>
+      </div>
+
+      <div class="tab-pane" id="comments">
+        <h4>Comments</h4>
+        {% comments_enabled as comments_are_enabled %}
+        {% if comments_are_enabled %}
+          {% render_comment_list for object %}
+          {% url 'targets:detail' object.id as next %}
+          {% if user.is_authenticated %}
+            {% render_comment_form for object %}
+          {% endif %}
+        {% else %}
+          <p class="text-muted">Comments are not enabled for this TOM.</p>
+        {% endif %}
+      </div>
+
+      <div class="tab-pane" id="photometry">
+        {% photometry_for_target target %}
+        {% get_photometry_data object %}
+      </div>
+
+      <div class="tab-pane" id="spectroscopy">
+        {% spectroscopy_for_target target %}
+      </div>
+
+      <div class="tab-pane" id="observations">
+        <div class="alert alert-info mints-alert">
+          <strong>Already observed this target with LCO outside MINTS?</strong> You can pull it in:
+          <ol class="mb-1 mt-2">
+            <li>Find the individual <strong>Request ID</strong> for the observation on
+              <a href="https://observe.lco.global" target="_blank">observe.lco.global</a> (the ID next to
+              "Sub-requests", e.g. <code>4344539</code> &mdash; not the RequestGroup number at the top of the page).</li>
+            <li>Enter it below with Facility set to <strong>LCO</strong> and click "Add Existing Observation".</li>
+            <li>Click <a href="{% url 'tom_observations:list' %}?update_status=1">here to refresh observation statuses</a>
+              (updates all observations in MINTS from LCO).</li>
+            <li>Open the observation record below and click <strong>"Save All"</strong> to pull its photometry/data
+              into MINTS.</li>
+          </ol>
+        </div>
+        <button hx-get="{% url 'targets:render-observation-table' pk=target.id %}"
+                hx-target="#observation-table"
+                hx-indicator=".progress"
+                hx-disabled-elt="this"
+                class="btn btn-secondary mb-3">Refresh Observation List
+        </button>
+        {% existing_observation_form object %}
+        <div id="observation-table">
+        {% include 'tom_targets/partials/observation_table.html' %}
+        </div>
+      </div>
+
+      <div class="tab-pane" id="manage-data">
+        {% if user.is_authenticated %}
+          {% upload_dataproduct object %}
+        {% endif %}
+        {% if user.is_authenticated %}
+        <hr>
+        {% query_single_target_data_service object %}
+        <hr>
+        {% update_data_from_dataservice %}
+        <hr>
+        {% endif %}
+        {% dataproduct_list_for_target object %}
+      </div>
+
+      <div class="tab-pane" id="manage-groups">
+        {% target_groups target %}
+      </div>
+
+      {% include_app_tab_divs %}
+    </div>
+  </div>
+</div>
+{% endblock %}

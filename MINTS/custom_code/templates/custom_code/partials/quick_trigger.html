@@ -1,0 +1,60 @@
+{% load crispy_forms_tags %}
+<div class="mints-trigger-panel">
+  {% if api_key_missing %}
+  <div class="alert alert-warning mints-alert">
+    <strong>Set up your LCO program to trigger observations:</strong>
+    <ol class="mb-1 mt-2">
+      <li>Log in at <a href="https://observe.lco.global" target="_blank">observe.lco.global</a> with your LCO account (the one your approved program is under).</li>
+      <li>Get your API token from <a href="https://observe.lco.global/accounts/profile/" target="_blank">your profile page</a>.</li>
+      <li>Set it as the <code>LCO_API_KEY</code> environment variable (or <code>FACILITIES['LCO']['api_key']</code> in <code>settings.py</code>), then restart the server.</li>
+      <li>Optionally set <code>MINTS_LCO_PROPOSAL_CODE</code> to your proposal code (e.g. <code>NOAO2026A-001</code>) in <code>settings.py</code> so it's pre-selected below — otherwise you can just pick it from the "Proposal" dropdown once your key is set.</li>
+    </ol>
+    <span class="small">Until then, the forms below may be missing your proposal/instrument options, or may not appear at all.</span>
+  </div>
+  {% elif proposal_is_placeholder %}
+  <div class="alert alert-info mints-alert">
+    Your LCO API key is set, but <code>MINTS_LCO_PROPOSAL_CODE</code> isn't — just pick your proposal
+    from the dropdown below each time, or set that constant in <code>settings.py</code> to pre-fill it.
+  </div>
+  {% endif %}
+
+  {% if trigger_error %}
+  <div class="alert alert-danger mints-alert">
+    <strong>Couldn't load the trigger forms from LCO:</strong> {{ trigger_error }}
+    <div class="small mt-1">
+      This usually means the API key is invalid, or LCO's servers couldn't be reached from this
+      server. Double-check <code>LCO_API_KEY</code> and your network connection, then reload this page.
+    </div>
+  </div>
+  {% elif photometry_form and spectroscopy_form %}
+  <ul class="nav nav-pills mints-trigger-tabs" role="tablist" id="trigger-tabs">
+    <li class="nav-item">
+      <a class="nav-link active" id="trigger-phot-tab" href="#trigger-phot" role="tab" data-bs-toggle="tab">
+        Photometry
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" id="trigger-spec-tab" href="#trigger-spec" role="tab" data-bs-toggle="tab">
+        Spectrum
+      </a>
+    </li>
+  </ul>
+
+  <div class="tab-content mints-trigger-tab-content">
+    <div class="tab-pane active" id="trigger-phot">
+      <p class="text-muted small">
+        Request LCO imaging in one or more filters. Choose an exposure time and count per filter,
+        set how soon it should happen, and submit.
+      </p>
+      {% crispy photometry_form %}
+    </div>
+    <div class="tab-pane" id="trigger-spec">
+      <p class="text-muted small">
+        Request an LCO FLOYDS spectrum. Choose when the spectrum should be taken (once, or on a
+        repeating cadence) and submit.
+      </p>
+      {% crispy spectroscopy_form %}
+    </div>
+  </div>
+  {% endif %}
+</div>

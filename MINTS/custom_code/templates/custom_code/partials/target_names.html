@@ -1,0 +1,26 @@
+{% load tom_common_extras targets_extras mints_extras %}
+<div class="mints-target-names">
+  <h2 class="mints-target-title">{{ target.name }}</h2>
+  {% if aliases %}
+  <div class="mints-alias-list">
+    {% for alias in aliases %}
+      {% with badge=alias.name|survey_badge %}
+      <span class="mints-alias-chip">
+        {% if badge %}<span class="mints-badge mints-badge-{{ badge|lower }}">{{ badge }}</span>{% endif %}
+        {{ alias.name }}
+      </span>
+      {% endwith %}
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if target.type == 'SIDEREAL' %}
+  <div class="mints-coords text-muted small mt-1">
+    {% with target.ra|deg_to_sexigesimal:"hms" as ra %}
+    {% with target.dec|deg_to_sexigesimal:"dms" as dec %}
+      {{ ra }} &nbsp; {{ dec }}
+      {% copy_button ra|addstr:" "|addstr:dec 'Copy Coordinates' %}
+    {% endwith %}
+    {% endwith %}
+  </div>
+  {% endif %}
+</div>

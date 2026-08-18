@@ -1,0 +1,9 @@
+{% if visibility_graph %}
+<div class="mints-visibility-plot">
+  {{ visibility_graph|safe }}
+</div>
+{% elif target.type == 'SIDEREAL' %}
+<p class="text-muted small">Visibility could not be calculated right now. Try reloading the page.</p>
+{% else %}
+<p class="text-muted small">Airmass plotting is only supported for sidereal targets.</p>
+{% endif %}

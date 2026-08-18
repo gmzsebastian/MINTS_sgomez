@@ -1,0 +1,366 @@
+/*!
+ * MINTS (Multiwavelength International Nuclear Transients Survey) theme
+ * Purple + green color scheme, layered on top of TOM Toolkit's Bootstrap 5 base.
+ */
+
+:root {
+  /* Core brand palette */
+  --mints-purple-dark:   #2e1a47;
+  --mints-purple:        #5b2a86;
+  --mints-purple-mid:    #7c3aed;
+  --mints-purple-light:  #a78bfa;
+  --mints-purple-pale:   #f3ecfd;
+  --mints-green:         #1fae72;
+  --mints-green-dark:    #0f7a4e;
+  --mints-green-light:   #b7f0d8;
+  --mints-green-pale:    #eafbf3;
+  --mints-ink:           #201a2b;
+  --mints-muted:         #6b6376;
+  --mints-bg:            #faf9fc;
+  --mints-card-border:   #e6def5;
+
+  /* Map onto Bootstrap-ish variables used elsewhere in the TOM */
+  --primary: var(--mints-purple);
+  --secondary: var(--mints-green);
+  --success: var(--mints-green);
+  --info: var(--mints-purple-mid);
+  --warning: #e8a83c;
+  --danger: #d64550;
+  --light: var(--mints-bg);
+  --dark: var(--mints-ink);
+  --theme_primary: var(--mints-purple);
+  --theme_text_primary: var(--mints-ink);
+  --theme_accent1: var(--mints-purple-pale);
+  --theme_accent2: var(--mints-green-pale);
+  --theme_accent3: #ffffff;
+  --theme_link_text: var(--mints-purple);
+  --theme_link_hover: var(--mints-green-dark);
+  --theme_link_active: var(--mints-green-dark);
+}
+
+body {
+  background-color: var(--mints-bg);
+  color: var(--mints-ink);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Navbar / branding                                                      */
+/* ---------------------------------------------------------------------- */
+.navbar.bg-dark {
+  background: linear-gradient(90deg, var(--mints-purple-dark) 0%, var(--mints-purple) 100%) !important;
+  border-bottom: 3px solid var(--mints-green);
+}
+
+.navbar .navbar-brand {
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* The MINTS logo mark is full-color on a transparent background (meant for
+   light backgrounds), so on the dark navbar we give it a small white rounded
+   chip to sit on, rather than losing the purple parts of the mark against
+   the dark purple bar. */
+.mints-navbar-logo-chip {
+  display: inline-flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 6px;
+  padding: 2px 6px;
+  line-height: 0;
+}
+.mints-navbar-logo-chip img {
+  height: 28px;
+  width: auto;
+}
+
+.navbar .nav-link {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+  color: var(--mints-green-light) !important;
+}
+
+/* Dropdown menus (e.g. Data Services) render as white cards -- some vendor
+   templates set style="color:black" inline on their .nav-link items, but our
+   general ".navbar .nav-link { color: white }" rule above is more specific
+   than an inline style once !important is involved, so it was winning and
+   producing white text on the dropdown's white background. Force dropdown
+   contents back to dark, readable text regardless of inline styles. */
+.navbar .dropdown-menu,
+.navbar .dropdown-menu .nav-link,
+.navbar .dropdown-menu a {
+  color: var(--mints-ink) !important;
+}
+.navbar .dropdown-menu .nav-link:hover,
+.navbar .dropdown-menu a:hover {
+  color: #fff !important;
+  background-color: var(--mints-purple) !important;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Buttons                                                                */
+/* ---------------------------------------------------------------------- */
+.btn-primary {
+  background-color: var(--mints-purple) !important;
+  border-color: var(--mints-purple) !important;
+}
+.btn-primary:hover, .btn-primary:focus {
+  background-color: var(--mints-purple-dark) !important;
+  border-color: var(--mints-purple-dark) !important;
+}
+
+.btn-secondary {
+  background-color: var(--mints-green) !important;
+  border-color: var(--mints-green) !important;
+  color: #fff !important;
+}
+.btn-secondary:hover, .btn-secondary:focus {
+  background-color: var(--mints-green-dark) !important;
+  border-color: var(--mints-green-dark) !important;
+}
+
+.btn-mints-primary {
+  background-color: var(--mints-purple);
+  border-color: var(--mints-purple);
+  color: #fff;
+  font-weight: 600;
+}
+.btn-mints-primary:hover {
+  background-color: var(--mints-purple-dark);
+  color: #fff;
+}
+
+.btn-outline-primary {
+  color: var(--mints-purple) !important;
+  border-color: var(--mints-purple) !important;
+}
+.btn-outline-primary:hover {
+  background-color: var(--mints-purple) !important;
+  color: #fff !important;
+}
+
+a {
+  color: var(--mints-purple);
+}
+a:hover {
+  color: var(--mints-green-dark);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Tabs                                                                   */
+/* ---------------------------------------------------------------------- */
+.nav-tabs .nav-link {
+  color: var(--mints-muted);
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-weight: 500;
+}
+.nav-tabs .nav-link.active,
+.nav-tabs .nav-link:hover {
+  color: var(--mints-purple);
+  border-bottom: 2px solid var(--mints-purple);
+  background: transparent;
+}
+
+.nav-pills .nav-link {
+  color: var(--mints-purple);
+  border-radius: 999px;
+}
+.nav-pills .nav-link.active {
+  background-color: var(--mints-purple) !important;
+  color: #fff !important;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Cards / panels                                                         */
+/* ---------------------------------------------------------------------- */
+.card {
+  border: 1px solid var(--mints-card-border);
+  border-radius: 0.6rem;
+}
+
+.table-striped > tbody > tr:nth-of-type(odd) > * {
+  background-color: var(--mints-purple-pale);
+}
+
+.alert-success {
+  background-color: var(--mints-green-pale);
+  border-color: var(--mints-green-light);
+  color: var(--mints-green-dark);
+}
+
+.alert-info {
+  background-color: var(--mints-purple-pale);
+  border-color: var(--mints-purple-light);
+  color: var(--mints-purple-dark);
+}
+
+/* ---------------------------------------------------------------------- */
+/* MINTS-specific components                                              */
+/* ---------------------------------------------------------------------- */
+.mints-target-title {
+  font-weight: 700;
+  color: var(--mints-purple-dark);
+  margin-bottom: 0.25rem;
+}
+
+.mints-alias-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.35rem 0;
+}
+
+.mints-alias-chip {
+  background: var(--mints-purple-pale);
+  border: 1px solid var(--mints-card-border);
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.85rem;
+  color: var(--mints-ink);
+}
+
+.mints-badge {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-radius: 4px;
+  padding: 0.05rem 0.35rem;
+  margin-right: 0.3rem;
+  color: #fff;
+}
+.mints-badge-tns   { background-color: var(--mints-purple); }
+.mints-badge-ztf   { background-color: var(--mints-green); }
+.mints-badge-atlas { background-color: #b3742b; }
+.mints-badge-gaia  { background-color: #3c6fe0; }
+.mints-badge-des   { background-color: var(--mints-purple); }
+.mints-badge-ps1   { background-color: var(--mints-green-dark); }
+.mints-badge-dss   { background-color: var(--mints-muted); }
+
+.mints-cutout-panel {
+  border: 1px solid var(--mints-card-border);
+  border-radius: 0.6rem;
+  padding: 0.5rem;
+  background: #fff;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+.mints-cutout-img {
+  max-width: 100%;
+  border-radius: 0.4rem;
+}
+.mints-cutout-caption {
+  margin-top: 0.35rem;
+}
+
+.mints-trigger-panel {
+  border: 1px solid var(--mints-card-border);
+  border-radius: 0.6rem;
+  padding: 1rem;
+  background: #fff;
+}
+
+.mints-trigger-tabs {
+  margin-bottom: 1rem;
+}
+
+.mints-alert {
+  font-size: 0.9rem;
+}
+
+/* Overview tab: comments are shown in full (django_comments has no built-in
+   limit), so cap the height and let it scroll rather than pushing the rest
+   of the Overview tab's content far down the page. */
+.mints-overview-comments {
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid var(--mints-card-border);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  margin-bottom: 1rem;
+}
+
+/* Trigger Observation tab: shown briefly while the panel is lazy-loaded via
+   HTMX (hidden again once htmx swaps in the real content). */
+#trigger-panel-loading {
+  padding: 1rem 0;
+}
+.htmx-request#trigger-panel-loading,
+.htmx-request #trigger-panel-loading {
+  opacity: 1;
+}
+
+.mints-section-heading {
+  color: var(--mints-purple-dark);
+  font-weight: 700;
+  border-bottom: 2px solid var(--mints-green-light);
+  padding-bottom: 0.25rem;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.mints-quick-add-form {
+  max-width: 480px;
+  margin: 2rem auto;
+  padding: 2rem;
+  background: #fff;
+  border: 1px solid var(--mints-card-border);
+  border-radius: 0.8rem;
+  box-shadow: 0 4px 16px rgba(91, 42, 134, 0.08);
+}
+
+#target-info {
+  background: #fff;
+  border: 1px solid var(--mints-card-border);
+  border-radius: 0.6rem;
+  padding: 1rem;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Home page                                                              */
+/* ---------------------------------------------------------------------- */
+.mints-home-hero {
+  max-width: 720px;
+  margin: 2.5rem auto 1rem auto;
+}
+
+.mints-home-logo {
+  max-width: 220px;
+  margin-bottom: 0.5rem;
+}
+
+.mints-home-title {
+  font-weight: 800;
+  color: var(--mints-purple-dark);
+  letter-spacing: 0.04em;
+  margin-bottom: 0.1rem;
+}
+
+.mints-home-subtitle {
+  font-weight: 600;
+  color: var(--mints-green-dark);
+  margin-bottom: 1rem;
+}
+
+.mints-home-description {
+  color: var(--mints-muted);
+  margin-bottom: 1.5rem;
+}
+
+.mints-home-search {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.mints-home-search input {
+  flex: 1;
+}

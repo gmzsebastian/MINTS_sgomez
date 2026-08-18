@@ -1,0 +1,35 @@
+{% extends 'tom_common/base.html' %}
+{% load static targets_extras tom_common_extras %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="mints-home-hero text-center">
+  <img src="{% static 'tom_common/img/MINTS-white.png' %}" class="mints-home-logo" alt="MINTS logo">
+  <h1 class="mints-home-title">MINTS</h1>
+  <p class="mints-home-subtitle">Multiwavelength International Nuclear Transients Survey</p>
+  <p class="mints-home-description">
+    Discover, track, and follow up nuclear transients &mdash; tidal disruption events, changing-look AGN,
+    and related phenomena &mdash; from discovery through photometric and spectroscopic monitoring with LCO.
+  </p>
+
+  <form action="{% url 'targets:list' %}" method="get" class="mints-home-search">
+    <input
+      type="text"
+      name="name"
+      class="form-control form-control-lg"
+      placeholder="Search targets by name (e.g. AT2026pag, ZTF24aaaaaaa)"
+      autofocus>
+    <button type="submit" class="btn btn-mints-primary btn-lg">Search</button>
+  </form>
+</div>
+
+<div class="row justify-content-center mt-4">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header">
+        Latest Targets
+      </div>
+      {% recent_targets %}
+    </div>
+  </div>
+</div>
+{% endblock %}

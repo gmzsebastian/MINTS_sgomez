@@ -1,0 +1,13 @@
+{% if cutout and cutout.url %}
+<div class="mints-cutout-panel">
+  <img src="{{ cutout.url }}" alt="Field cutout for {{ target.name }}" class="mints-cutout-img"
+       onerror="this.closest('.mints-cutout-panel').querySelector('.mints-cutout-error').style.display='block'; this.style.display='none';">
+  <div class="mints-cutout-error text-muted small" style="display:none;">Cutout image unavailable.</div>
+  <div class="mints-cutout-caption">
+    <span class="mints-badge mints-badge-{{ cutout.source|lower }}">{{ cutout.source }}</span>
+    <span class="text-muted small">{{ cutout.note }} &middot; 3&prime; field</span>
+  </div>
+</div>
+{% else %}
+<div class="text-muted small">No cutout available for this target.</div>
+{% endif %}
